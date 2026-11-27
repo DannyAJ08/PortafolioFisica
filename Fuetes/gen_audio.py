@@ -28,4 +28,3 @@ for nombre, y in sig.items():
     X = np.abs(np.fft.rfft(seg))/len(seg)*2
     amps = [X[int(n*f0)] for n in range(1,9)]
     print("  armónicos 1-8 (rel):", [round(v/amps[0],3) for v in amps])
-
