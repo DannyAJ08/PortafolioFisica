@@ -88,3 +88,16 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 2r
   nav { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   nav a { white-space: nowrap; }
 }
+
+/* ---------- Entrega final ---------- */
+table.indice td:first-child a { text-decoration: none; }
+table.indice td:first-child a:hover { text-decoration: underline; }
+.pista { position: relative; height: 76px; margin: .6rem 0; border: 1px solid var(--line); border-radius: 6px; background: repeating-linear-gradient(90deg, #fff 0 39px, #f1f4f8 39px 40px); overflow: hidden; }
+.pista-meta { position: absolute; top: 0; bottom: 0; left: calc(8% + 84%); border-left: 2px dashed var(--accent2); padding-left: 4px; font-size: .75rem; color: var(--accent2); }
+.tarjeta { position: absolute; top: 14px; left: 8%; width: 84px; height: 48px; margin-left: -42px; border-radius: 10px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.audios { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: .6rem 0; }
+.audios figure { margin: 0; background: #f1f4f8; border-radius: 6px; padding: .6rem .8rem; }
+.audios figcaption { font-size: .9rem; margin-bottom: .4rem; }
+.audios audio { width: 100%; }
+#t11-sliders label { grid-template-columns: 210px 1fr 90px; }
+@media (max-width: 700px) { .audios { grid-template-columns: 1fr; } }

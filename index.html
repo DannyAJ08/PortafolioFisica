@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Portafolio de Física I</title>
+  <title>Portafolio de Física I · Entrega final</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,11 +22,34 @@
   <a href="#tema7">7. Rebote</a>
   <a href="#tema8">8. Satélite</a>
   <a href="#tema9">9. Voyager</a>
+  <a href="#tema10">10. Resortes UI</a>
+  <a href="#tema11">11. Sonido</a>
+  <a href="#tema12">12. Resonancia</a>
+  <a href="#tema13">13. Enfriamiento</a>
+  <a href="#aprendi">Qué aprendí</a>
   <a href="#fuentes">Fuentes</a>
 </nav>
 
 <main>
-  <p>Este portafolio reúne casos concretos donde la mecánica que vemos en clase se escribe directamente en código. Contiene los temas 1 a 5 (Avance 1, Cinemática y Dinámica, corregidos según la retroalimentación) y los temas 6 a 9 (Avance 2, Leyes de conservación y Gravitación). Cada afirmación específica lleva un número entre corchetes que enlaza a su fuente en la sección <a href="#fuentes">Fuentes</a>.</p>
+  <p>Este portafolio reúne casos concretos donde la mecánica que vemos en clase se escribe directamente en código. Es la versión final y contiene los trece temas del curso: los temas 1 a 5 (Avance 1, Cinemática y Dinámica), los temas 6 a 9 (Avance 2, Leyes de conservación y Gravitación), los temas 10 a 13 (Oscilaciones y Mecánica de fluidos) y, al final, la sección <a href="#aprendi">Qué aprendí</a>. Cada tema tiene su caso de uso en Ingeniería del Software (producto concreto, ecuación y justificación) y el recurso de apoyo del tipo pedido. Cada afirmación específica lleva un número entre corchetes que enlaza a su fuente en la sección <a href="#fuentes">Fuentes</a>.</p>
+  <table class="indice">
+    <thead><tr><th>Tema</th><th>Recurso de apoyo</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#tema1">1. Rastreo y navegación de un dron de reparto</a></td><td>Visualización de datos</td></tr>
+      <tr><td><a href="#tema2">2. El salto del personaje</a></td><td>Simulación interactiva</td></tr>
+      <tr><td><a href="#tema3">3. Gravedad artificial por rotación</a></td><td>Diagrama</td></tr>
+      <tr><td><a href="#tema4">4. Llantas de Fórmula 1</a></td><td>Visualización de datos</td></tr>
+      <tr><td><a href="#tema5">5. El resorte virtual de un control háptico</a></td><td>Multimedia con análisis</td></tr>
+      <tr><td><a href="#tema6">6. Frenado regenerativo</a></td><td>Visualización de datos</td></tr>
+      <tr><td><a href="#tema7">7. Coeficiente de restitución en un motor de videojuego</a></td><td>Simulación interactiva</td></tr>
+      <tr><td><a href="#tema8">8. Ruedas de reacción</a></td><td>Diagrama</td></tr>
+      <tr><td><a href="#tema9">9. Asistencia gravitatoria de la Voyager</a></td><td>Visualización de datos</td></tr>
+      <tr><td><a href="#tema10">10. Spring animations</a></td><td>Simulación interactiva</td></tr>
+      <tr><td><a href="#tema11">11. Síntesis de sonido</a></td><td>Multimedia con análisis</td></tr>
+      <tr><td><a href="#tema12">12. Resonancia estructural</a></td><td>Multimedia con análisis</td></tr>
+      <tr><td><a href="#tema13">13. Enfriamiento líquido de un centro de datos</a></td><td>Visualización de datos</td></tr>
+    </tbody>
+  </table>
 
   <!-- ================= TEMA 1 ================= -->
   <section id="tema1">
@@ -412,6 +435,183 @@
     <p class="fuente">Datos: velocidades y distancias de la Voyager 2 respecto al Sol, sistema Horizons del JPL (NASA), un dato cada 30 días<sup class="cita"><a href="#f21">[21]</a></sup>. Rapidez |v| = √(v_x² + v_y² + v_z²) y velocidad de escape calculadas por el autor (G·M_☉ = 1,327 × 10¹¹ km³/s²). Fechas de encuentro: NASA<sup class="cita"><a href="#f23">[23]</a></sup>.</p>
   </section>
 
+  <!-- ================= TEMA 10 ================= -->
+  <section id="tema10">
+    <p class="avance">Entrega final · Oscilaciones y Mecánica de fluidos</p>
+    <h2>Tema 10 — Spring animations: el resorte amortiguado detrás de las animaciones de iOS y de Framer Motion</h2>
+    <p><b>Concepto:</b> oscilación amortiguada, constante elástica y coeficiente de amortiguamiento; por qué las interfaces modernas describen sus animaciones con rigidez y amortiguamiento en vez de con una duración.</p>
+
+    <h3>Caso de uso en Ingeniería del Software</h3>
+    <p><b>El caso.</b> En iOS, la clase <code>UISpringTimingParameters</code> de UIKit hace que una propiedad de la interfaz (por ejemplo, la posición de una ventana) se mueva "como si" la jalara un resorte: acelera hacia su valor final, oscila alrededor de él y se detiene. Se configura con <code>init(mass:stiffness:damping:initialVelocity:)</code>, es decir, con masa, rigidez, coeficiente de amortiguamiento y velocidad inicial<sup class="cita"><a href="#f25">[25]</a></sup>. En la charla de WWDC 2023 <i>"Animate with springs"</i>, Apple muestra un resorte creado como <code>Spring(mass: 1, stiffness: 100, damping: 10)</code> y da la conversión entre la "duración" que ve el diseñador y la rigidez: stiffness = (2π / duration)²<sup class="cita"><a href="#f26">[26]</a></sup>. En la web pasa lo mismo: la librería Motion (antes Framer Motion) acepta <code>type: "spring"</code> con <code>stiffness</code>, <code>damping</code> y <code>mass</code>, y su documentación dice que con damping = 0 "spring will oscillate indefinitely"<sup class="cita"><a href="#f27">[27]</a></sup>.</p>
+    <p><b>La física.</b> El elemento de la interfaz es una masa m unida a su posición final x_f por un resorte de constante k y un amortiguador de coeficiente c. Con x medida desde la posición final:</p>
+    <div class="eq">
+      Segunda ley de Newton: m x″ = −k x − c x′ &nbsp;&nbsp; ⇒ &nbsp;&nbsp; <b>m x″ + c x′ + k x = 0</b><br>
+      Frecuencia natural: ω₀ = √(k / m) &nbsp;&nbsp;&nbsp; razón de amortiguamiento: <b>ζ = c / (2√(k m))</b><br>
+      ζ &lt; 1 subamortiguado: x(t) = A e^(−ζω₀t) cos(ω_d t + φ), con ω_d = ω₀√(1 − ζ²) &nbsp;(rebota)<br>
+      ζ = 1 crítico: x(t) = (A + B t) e^(−ω₀t) &nbsp;(llega lo más rápido posible sin pasarse)<br>
+      ζ &gt; 1 sobreamortiguado: suma de dos exponenciales decrecientes &nbsp;(llega lento, sin rebote)
+    </div>
+    <p>La fórmula de Apple es la misma física escrita al revés: si m = 1, la rigidez que da un período T es k = (2π/T)², porque ω₀ = 2π/T. La "duración" de Apple es el período de oscilación del resorte, no un tiempo fijo de la animación.</p>
+    <p><b>Por qué modelar la física es mejor.</b> Una animación con duración fija (por ejemplo, 300 ms con una curva <i>ease-out</i>) funciona bien si nadie la interrumpe. Pero si el usuario arrastra una tarjeta y la suelta a mitad de camino, la curva fija arranca desde velocidad cero y se ve un "frenazo". El resorte, en cambio, recibe la velocidad actual del dedo como condición inicial x′(0) (el parámetro <code>initialVelocity</code><sup class="cita"><a href="#f25">[25]</a></sup>; Motion también incorpora "the velocity of any existing gestures"<sup class="cita"><a href="#f27">[27]</a></sup>) y continúa el movimiento sin saltos. Además, la duración sale sola de la física: no hay que recalcularla para cada distancia. Lo que cuesta: k y c no son intuitivos para un diseñador (por eso Apple ofrece también duración y rebote, que convierte internamente<sup class="cita"><a href="#f26">[26]</a></sup>), y un resorte subamortiguado nunca llega "exactamente" a cero, así que el software tiene que decidir cuándo dar la animación por terminada.</p>
+
+    <h3>Recurso de apoyo: simulación interactiva</h3>
+    <div class="controls">
+      <label>Rigidez k <input type="range" id="t10-k" min="10" max="400" step="1" value="100"><output id="t10-k-o"></output></label>
+      <label>Amortiguamiento c <input type="range" id="t10-c" min="0" max="80" step="0.5" value="10"><output id="t10-c-o"></output></label>
+      <label>Masa m <input type="range" id="t10-m" min="0.2" max="4" step="0.1" value="1"><output id="t10-m-o"></output></label>
+    </div>
+    <p>
+      <button data-t10="100,10,1">Ejemplo de Apple (k = 100, c = 10)</button>
+      <button data-t10="100,4,1">Subamortiguado (mucho rebote)</button>
+      <button data-t10="100,20,1">Crítico (ζ = 1)</button>
+      <button data-t10="100,60,1">Sobreamortiguado</button>
+      <button id="t10-play">▶ Volver a animar</button>
+    </p>
+    <div class="pista" aria-label="Elemento de interfaz animado por el resorte">
+      <span class="pista-meta">destino</span>
+      <div class="tarjeta" id="t10-box">botón</div>
+    </div>
+    <canvas id="t10-plot" class="plot" width="800" height="360"></canvas>
+    <p class="readout" id="t10-out"></p>
+    <p class="fuente">El cuadro azul se mueve 100 % de la distancia hacia el destino siguiendo la solución de m x″ + c x′ + k x = 0, integrada numéricamente (paso de 1 ms) cada vez que se mueve un control. La curva gris punteada es el caso crítico con la misma k y m, como referencia. Simulación elaborada por el autor (código en <code>script.js</code>, función <code>tema10</code>).</p>
+  </section>
+
+  <!-- ================= TEMA 11 ================= -->
+  <section id="tema11">
+    <h2>Tema 11 — Síntesis de sonido: armónicos, timbre y el sintetizador</h2>
+    <p><b>Concepto:</b> ondas sonoras y armónicas; cómo la suma de armónicos con distintas amplitudes produce timbres distintos a la misma nota.</p>
+
+    <h3>Caso de uso en Ingeniería del Software</h3>
+    <p><b>El caso.</b> Los navegadores traen un sintetizador incorporado: la Web Audio API. Su método <code>createPeriodicWave(real, imag)</code> crea la forma de onda de un oscilador a partir de dos listas de números: "an array of cosine terms" y "an array of sine terms"<sup class="cita"><a href="#f28">[28]</a></sup>. Es decir, el programador no dibuja la onda: escribe la amplitud de cada armónico (la serie de Fourier) y el navegador suma las ondas. Con eso se programan sintetizadores, instrumentos virtuales y efectos de sonido de juegos web sin cargar ningún archivo de audio. El segundo recurso de abajo usa exactamente ese método.</p>
+    <p><b>La física.</b> Una nota periódica de frecuencia fundamental f₀ es una suma de senos cuyas frecuencias son múltiplos enteros de f₀ (armónicos)<sup class="cita"><a href="#f30">[30]</a></sup>:</p>
+    <div class="eq">
+      Onda armónica: y(t) = A sin(2π f t + φ) &nbsp;&nbsp;&nbsp; v = λ f<br>
+      Síntesis aditiva (serie de Fourier): <b>y(t) = Σₙ Aₙ sin(2π n f₀ t + φₙ)</b>, &nbsp; n = 1, 2, 3, …<br>
+      Cuerda fija en los dos extremos: fₙ = n v / (2L) &nbsp;&nbsp; (por eso aparecen los múltiplos de f₀)<br>
+      Tubo cerrado en un extremo (clarinete): solo armónicos impares, fₙ = n v / (4L), n = 1, 3, 5, …
+    </div>
+    <p>La altura de la nota (el tono) la fija f₀, porque la onda completa se repite cada 1/f₀ segundos. El timbre lo fijan las amplitudes Aₙ: es lo que permite distinguir una flauta de un clarinete tocando la misma nota<sup class="cita"><a href="#f29">[29]</a></sup>.</p>
+    <p><b>Por qué modelar la física es mejor.</b> La alternativa no física es grabar muestras (archivos de audio) de cada nota y de cada instrumento. Eso ocupa mucho espacio, suena igual cada vez y no se puede modificar en vivo. Con la serie de Fourier, una nota es una lista corta de números: cambiar el timbre es cambiar unas amplitudes, y cambiar la nota es cambiar f₀, sin archivos nuevos. Lo que cuesta: un instrumento real no es perfectamente periódico (el ataque, el ruido del soplo, armónicos que cambian con el tiempo), así que la síntesis aditiva pura suena "electrónica" si no se le agregan envolventes y variaciones.</p>
+
+    <h3>Recurso de apoyo: multimedia con análisis</h3>
+    <p>Las dos muestras tocan la misma nota, La4 (f₀ = 440 Hz), durante 2,5 s y con el mismo volumen (la misma energía promedio, valor RMS). Solo cambian las amplitudes de los armónicos.</p>
+    <div class="audios">
+      <figure>
+        <figcaption><b>Muestra A</b> — timbre "tipo flauta": casi una sinusoide pura</figcaption>
+        <audio controls preload="none" src="audio/muestra-A-flauta.wav"></audio>
+      </figure>
+      <figure>
+        <figcaption><b>Muestra B</b> — timbre "tipo clarinete": solo armónicos impares</figcaption>
+        <audio controls preload="none" src="audio/muestra-B-clarinete.wav"></audio>
+      </figure>
+    </div>
+    <canvas id="t11-onda" class="plot" width="800" height="320"></canvas>
+    <canvas id="t11-espectro" class="plot" width="800" height="320"></canvas>
+    <table>
+      <thead><tr><th>Armónico n</th><th>Frecuencia [Hz]</th><th>Aₙ / A₁ muestra A</th><th>Aₙ / A₁ muestra B</th></tr></thead>
+      <tbody id="t11-tabla"></tbody>
+    </table>
+    <h3>Análisis</h3>
+    <p><b>Lo que tienen igual: el tono.</b> En la gráfica de forma de onda las dos curvas se repiten cada 2,27 ms (1/440 s): el patrón completo cabe exactamente igual en el mismo intervalo. Por eso, al escucharlas, se oye la misma nota. En el espectro, las dos tienen su barra más alta en 440 Hz (n = 1).</p>
+    <p><b>Lo que cambia: el timbre.</b> La muestra A tiene casi toda su energía en el fundamental y un poco en 880 Hz (A₂ = 0,20 A₁); su onda es casi una sinusoide redonda y suena suave y "hueca". La muestra B tiene armónicos en 1320, 2200, 3080 Hz… con Aₙ = A₁/n, y ninguno par (como un tubo cerrado en un extremo). Sumar esos impares "aplana" la cresta de la onda y la acerca a una onda cuadrada: se ven bordes casi verticales y una meseta. Esos bordes rápidos son los armónicos altos, y al oído suenan como un sonido más brillante y "nasal", aunque la nota sea la misma.</p>
+    <p><b>Al escuchar:</b> desde el primer instante de la muestra B (segundo 0) se nota el zumbido brillante que la muestra A no tiene; en el último cuarto de segundo de cada muestra el volumen baja hasta cero (la envolvente de salida), pero el timbre de cada una se mantiene, porque la envolvente multiplica todos los armónicos por el mismo factor.</p>
+
+    <h3>Pruébelo: sintetizador aditivo con la Web Audio API</h3>
+    <p>Mueva las amplitudes de los primeros 8 armónicos. La forma de onda se recalcula con la suma de Fourier y el botón toca esa misma lista de amplitudes con <code>createPeriodicWave</code><sup class="cita"><a href="#f28">[28]</a></sup>.</p>
+    <div class="controls" id="t11-sliders"></div>
+    <p>
+      <button data-t11="1,0.2,0.07,0.03,0,0,0,0">Muestra A</button>
+      <button data-t11="1,0,0.333,0,0.2,0,0.143,0">Muestra B</button>
+      <button data-t11="1,0.5,0.333,0.25,0.2,0.167,0.143,0.125">Diente de sierra (1/n)</button>
+      <button data-t11="1,0,0,0,0,0,0,0">Sinusoide pura</button>
+      <button id="t11-play">▶ Tocar 440 Hz</button>
+    </p>
+    <canvas id="t11-sint" class="plot" width="800" height="260"></canvas>
+    <p class="fuente">Audios generados por el autor por síntesis aditiva (44,1 kHz, 16 bits) con las amplitudes de la tabla (script <code>fuentes/gen_audio.py</code> del repositorio). Las gráficas se calculan en la página: la forma de onda con la suma de Fourier y el espectro con una transformada discreta de Fourier (DFT) de esa misma onda muestreada. Base teórica: HyperPhysics<sup class="cita"><a href="#f29">[29]</a><a href="#f30">[30]</a></sup>.</p>
+  </section>
+
+  <!-- ================= TEMA 12 ================= -->
+  <section id="tema12">
+    <h2>Tema 12 — Resonancia estructural: Tacoma Narrows y por qué las tropas rompen el paso al cruzar un puente</h2>
+    <p><b>Concepto:</b> oscilación forzada y resonancia; qué pasa cuando la frecuencia de excitación coincide con la frecuencia natural del sistema.</p>
+
+    <h3>Caso de uso en Ingeniería del Software</h3>
+    <p><b>El caso.</b> Hoy los puentes peatonales y los pisos se revisan con software de análisis estructural antes de construirse. Oasys GSA, el programa de Arup, tiene un análisis de pisadas (<i>footfall analysis</i>) que necesita primero un análisis modal (las frecuencias naturales de la estructura) y luego calcula la respuesta para un rango de frecuencias de caminata; su gráfica "Response factor vs. walking frequency" muestra, por ejemplo, un pico resonante en 2,05 Hz<sup class="cita"><a href="#f37">[37]</a></sup>. Este tipo de revisión existe por casos reales: el Puente del Milenio de Londres se abrió el 10 de junio de 2000 y se tuvo que cerrar porque se balanceaba de lado con la gente; su primer modo lateral era de 0,49 Hz, y se corrigió con 37 amortiguadores viscosos y amortiguadores de masa sintonizada<sup class="cita"><a href="#f36">[36]</a></sup>. Mucho antes, en 1831, el puente colgante de Broughton (Inglaterra) se cayó mientras 74 soldados lo cruzaban marchando al paso; después de eso, el ejército británico ordenó a las tropas "romper el paso" al cruzar puentes<sup class="cita"><a href="#f35">[35]</a></sup>.</p>
+    <p><b>La física.</b> Una estructura con masa m, rigidez k y amortiguamiento c, empujada por una fuerza periódica (los pasos, el viento):</p>
+    <div class="eq">
+      Oscilación forzada: m x″ + c x′ + k x = F₀ cos(ω t) &nbsp;&nbsp;&nbsp; frecuencia natural: ω₀ = √(k/m), f₀ = ω₀ / 2π<br>
+      Amplitud en régimen estable: <b>A(ω) = (F₀/m) / √[(ω₀² − ω²)² + (c ω / m)²]</b><br>
+      En resonancia (ω = ω₀): A = F₀ / (c ω₀) &nbsp;&nbsp; → solo el amortiguamiento limita la amplitud<br>
+      Análisis modal (lo que calcula el software con muchas masas): det(<b>K</b> − ω² <b>M</b>) = 0
+    </div>
+    <p><b>Las tropas.</b> Si 74 soldados pisan al mismo tiempo a unos 2 pasos por segundo y esa frecuencia está cerca de una frecuencia natural del puente, cada paso empuja justo cuando el puente ya va bajando: cada ciclo agrega energía y la amplitud crece hasta A = F₀/(cω₀), que puede ser enorme si c es pequeño. Al romper el paso, las fuerzas dejan de estar sincronizadas: F₀ efectiva baja mucho y además ya no tiene una sola frecuencia.</p>
+    <p><b>Por qué modelar la física es mejor.</b> La alternativa no física es diseñar solo para la carga estática (el peso de la gente) con un factor de seguridad fijo. El Puente del Milenio cumplía con eso y aun así se movió: la carga dinámica a la frecuencia natural es la que manda, y en ese momento no existía un método cuantitativo para ese efecto<sup class="cita"><a href="#f36">[36]</a></sup>. Con el análisis modal el software encuentra las frecuencias peligrosas antes de construir, y el ingeniero puede alejarlas del rango de caminata (cambiando k o m) o agregar amortiguamiento (subiendo c). Lo que cuesta: el modelo depende de valores de amortiguamiento difíciles de predecir, y fenómenos como el de Tacoma (abajo) necesitan además modelos de túnel de viento.</p>
+
+    <h3>Recurso de apoyo: multimedia con análisis</h3>
+    <div class="video">
+      <iframe src="https://archive.org/embed/CEP176" title="Video del colapso del puente de Tacoma Narrows, 7 de noviembre de 1940" allow="fullscreen" allowfullscreen></iframe>
+    </div>
+    <p><a href="https://archive.org/details/CEP176" target="_blank" rel="noopener">Ver el video en Internet Archive</a> · película muda en blanco y negro de 1940, 2:05 min, dominio público<sup class="cita"><a href="#f34">[34]</a></sup>.</p>
+    <h3>Análisis</h3>
+    <p><b>Qué se ve.</b> El 7 de noviembre de 1940, con viento de unos 42 mph (68 km/h), el tablero del puente de Tacoma Narrows (Washington, EE. UU.) empezó a torcerse a eso de las 10:03 a. m.; un lado subía mientras el otro bajaba, con inclinaciones de hasta 45°, y a las 11:02 a. m. un tramo de unos 180 m (600 pies) se desprendió y cayó al agua<sup class="cita"><a href="#f31">[31]</a></sup>. En la película hay que fijarse en dos cosas. Primero, en la <b>línea central del tablero</b>: casi no se mueve, mientras los dos bordes suben y bajan en sentidos opuestos; es un modo de <b>torsión</b>, no un rebote vertical. Segundo, en los <b>postes de luz</b> de las aceras: se inclinan a un lado y al otro con un ritmo regular, y ese ritmo es el que permite medir la frecuencia.</p>
+    <p><b>1. La frecuencia natural.</b> Según el registro histórico del Departamento de Transporte de Washington, durante la torsión el tablero "subía y bajaba" cada 5 segundos<sup class="cita"><a href="#f31">[31]</a></sup>. Entonces el período del modo de torsión es T ≈ 5 s y su frecuencia natural es <b>f₀ = 1/T ≈ 0,2 Hz</b> (unos 12 ciclos por minuto; se puede comprobar contando las inclinaciones de un poste de luz en el video durante 30 s). Es una frecuencia muy baja porque el puente era largo, angosto y poco rígido a la torsión: con ω₀ = √(k/m), una k de torsión pequeña da una ω₀ pequeña.</p>
+    <p><b>2. La fuente de la excitación.</b> No había soldados ni carros sincronizados: la fuente era el <b>viento</b>, que soplaba de forma bastante constante. Un viento constante no tiene "frecuencia" propia; la frecuencia la puso el propio puente. Primero el aire formaba remolinos al pasar por el costado macizo del tablero (desprendimiento de vórtices), y luego el puente pasó a un <b>aleteo torsional</b> (<i>flutter</i>): al torcerse, el tablero cambiaba el ángulo con que lo golpeaba el viento, y esa fuerza empujaba justo a favor del movimiento<sup class="cita"><a href="#f32">[32]</a></sup>.</p>
+    <p><b>3. Por qué crece la amplitud.</b> En la ecuación m x″ + c x′ + k x = F, el viento actuó como una fuerza que depende de la velocidad del propio puente, F ≈ c_aire·x′. Pasándola al lado izquierdo queda m x″ + (c − c_aire) x′ + k x = 0: si c_aire &gt; c, el "amortiguamiento" total es negativo y la solución es x(t) = A e^(+αt) cos(ω₀t), una oscilación a la frecuencia natural cuya amplitud <b>crece de forma exponencial</b> en vez de apagarse. Es el mismo mecanismo que la resonancia (la energía entra en cada ciclo, sincronizada con la frecuencia natural), pero sin necesidad de una fuerza externa periódica. Por eso los textos actuales advierten que llamar "resonancia simple" a Tacoma es incorrecto: la Administración Federal de Obras ya la consideraba una explicación "improbable"<sup class="cita"><a href="#f32">[32]</a><a href="#f33">[33]</a></sup>. La causa la señaló el profesor F. B. Farquharson, quien filmó el colapso: las vigas de rigidez macizas a los costados del tablero, que el viento no podía atravesar<sup class="cita"><a href="#f31">[31]</a></sup>.</p>
+
+    <h3>Complemento: curva de resonancia</h3>
+    <p>Amplitud de una estructura con f₀ = 2 Hz (típica de una pasarela peatonal) forzada por pasos de frecuencia f. Mueva el amortiguamiento para ver por qué las soluciones reales agregan amortiguadores.</p>
+    <div class="controls">
+      <label>Razón de amortiguamiento ζ <input type="range" id="t12-z" min="0.005" max="0.3" step="0.005" value="0.02"><output id="t12-z-o"></output></label>
+    </div>
+    <canvas id="t12-plot" class="plot" width="800" height="340"></canvas>
+    <p class="readout" id="t12-out"></p>
+    <p class="fuente">Video: Stillman Fires Collection / Departamento de Bomberos de Tacoma, 1940, en Internet Archive<sup class="cita"><a href="#f34">[34]</a></sup>. Datos del colapso: WSDOT<sup class="cita"><a href="#f31">[31]</a></sup>. Curva calculada por el autor con A(ω) normalizada a la deflexión estática F₀/k.</p>
+  </section>
+
+  <!-- ================= TEMA 13 ================= -->
+  <section id="tema13">
+    <h2>Tema 13 — Enfriamiento líquido de un centro de datos: continuidad, caudal y Bernoulli</h2>
+    <p><b>Concepto:</b> ecuación de continuidad y teorema de Bernoulli; cómo se dimensiona un circuito de refrigeración líquida para que llegue suficiente caudal a cada servidor.</p>
+
+    <h3>Caso de uso en Ingeniería del Software</h3>
+    <p><b>El caso.</b> Un rack NVIDIA GB200 NVL72 tiene 18 bandejas de cómputo de 1U y consume cerca de 120 kW; las bandejas se enfrían con líquido que llega por <i>manifolds</i> (tubos colectores) hasta placas frías montadas sobre las CPU y las GPU<sup class="cita"><a href="#f38">[38]</a></sup>. Supermicro, que vende ese rack ya armado, lo acompaña con una unidad de distribución de refrigerante (CDU) de 250 kW dentro del rack<sup class="cita"><a href="#f39">[39]</a></sup>. El software de control de la CDU ajusta la bomba para mantener el caudal y la presión, y el ingeniero que diseña el circuito tiene que asegurar que la última bandeja del rack reciba tanto líquido como la primera. Ese dimensionamiento es un cálculo de continuidad y Bernoulli.</p>
+    <p><b>La física.</b></p>
+    <div class="eq">
+      Calor que debe llevarse el agua: q = ṁ c_p ΔT &nbsp;&nbsp; ⇒ &nbsp;&nbsp; caudal necesario Q = q / (ρ c_p ΔT)<br>
+      Continuidad (fluido incompresible): <b>Q = A₁ v₁ = A₂ v₂</b> &nbsp;&nbsp; y en una unión: Q_entra = Σ Q_salen<br>
+      Bernoulli entre dos puntos: <b>P₁ + ½ ρ v₁² + ρ g z₁ = P₂ + ½ ρ v₂² + ρ g z₂ + ΔP_pérdidas</b><br>
+      Pérdidas por fricción (Darcy–Weisbach): ΔP = f (L/D) ½ ρ v² &nbsp;&nbsp; f = 64/Re (laminar) o f = 0,316 Re^(−1/4) (turbulento), Re = ρ v D / μ
+    </div>
+    <p>Bernoulli sin pérdidas dice que donde el tubo se angosta la velocidad sube y la presión baja (la energía cinética por volumen ½ρv² sale de la presión). Con pérdidas, además, la presión baja a lo largo de cada tramo según Darcy–Weisbach; esa energía se convierte en calor<sup class="cita"><a href="#f40">[40]</a></sup>.</p>
+    <p><b>Por qué modelar la física es mejor.</b> La alternativa no física es usar reglas fijas, como "una manguera de media pulgada por servidor" o "la bomba más grande disponible". Con 18 bandejas conectadas al mismo colector, eso falla de dos formas: las bandejas que tienen menos presión disponible reciben menos caudal y sus GPU se calientan (y bajan su rendimiento), o se sobredimensiona la bomba y se gasta energía todo el año. Con continuidad y Bernoulli se puede calcular la presión en cada punto y elegir los diámetros para que la caída en el colector sea pequeña comparada con la de las placas frías, que es lo que reparte el caudal de forma pareja. Lo que cuesta: los coeficientes de fricción y las pérdidas en conectores rápidos y codos se miden en laboratorio, y un cálculo 1D como este no reemplaza la simulación detallada (CFD) de la placa fría.</p>
+
+    <h3>Recurso de apoyo: visualización de datos</h3>
+    <p><b>Parámetros declarados del cálculo</b> (el diámetro de cada tramo es el que se ve en la primera gráfica):</p>
+    <table>
+      <thead><tr><th>Tramo</th><th>Sección</th><th>Longitud</th><th>Caudal</th></tr></thead>
+      <tbody>
+        <tr><td>1. Tubería principal CDU → rack</td><td>D = 52,5 mm (DN50)</td><td>10 m</td><td>Q total</td></tr>
+        <tr><td>2. Colector vertical de suministro (sube 1,8 m)</td><td>D = 45 mm</td><td>hasta la bandeja elegida</td><td>Q baja Q/18 en cada bandeja que pasa</td></tr>
+        <tr><td>3. Manguera de la bandeja (ida)</td><td>D = 12,7 mm (½″)</td><td>1 m</td><td>Q/18</td></tr>
+        <tr><td>4. Placas frías (60 microcanales de 0,5 × 3 mm en paralelo)</td><td>A = 90 mm², D_h = 0,86 mm</td><td>0,3 m</td><td>Q/18</td></tr>
+        <tr><td>5. Manguera de la bandeja (vuelta)</td><td>D = 12,7 mm</td><td>1 m</td><td>Q/18</td></tr>
+        <tr><td>6. Colector de retorno (baja) y tubería de retorno</td><td>D = 45 mm y 52,5 mm</td><td>igual que la ida</td><td>se vuelve a juntar todo</td></tr>
+      </tbody>
+    </table>
+    <p>Fluido: agua a 30 °C (ρ = 996 kg/m³, c_p = 4180 J/(kg·K), μ = 0,80 × 10⁻³ Pa·s). Presión a la salida de la CDU: 300 kPa (manométrica). ΔT = 10 °C entre la entrada y la salida del rack. Se supone que cada bandeja recibe lo mismo (el objetivo del diseño) y se ignoran las pérdidas en codos y conectores.</p>
+    <div class="controls">
+      <label>Potencia del rack <input type="range" id="t13-p" min="40" max="140" step="5" value="120"><output id="t13-p-o"></output></label>
+      <label>ΔT del agua <input type="range" id="t13-dt" min="5" max="20" step="1" value="10"><output id="t13-dt-o"></output></label>
+      <label>Bandeja a analizar (1 = abajo) <input type="range" id="t13-b" min="1" max="18" step="1" value="18"><output id="t13-b-o"></output></label>
+    </div>
+    <canvas id="t13-vel" class="plot" width="800" height="340"></canvas>
+    <canvas id="t13-pres" class="plot" width="800" height="360"></canvas>
+    <canvas id="t13-vd" class="plot" width="800" height="320"></canvas>
+    <p class="readout" id="t13-out"></p>
+    <p><b>Qué se ve.</b> En la primera gráfica, la velocidad sigue a la sección como dice la continuidad: en la tubería principal de 52,5 mm el agua va a unos 1,3 m/s; la manguera de ½″ tiene un área 17 veces menor, pero lleva 18 veces menos caudal, así que la velocidad casi no cambia (1,26 m/s); y dentro de los microcanales, con solo 90 mm² de área, sube a casi 1,8 m/s. En el colector la velocidad baja en escalones, porque en cada bandeja sale 1/18 del caudal. En la segunda gráfica, la línea punteada es Bernoulli ideal: la presión baja donde el agua acelera (microcanales) y donde sube (colector, ρgz), y se recupera al volver. La línea sólida agrega la fricción: cerca de dos tercios de la caída de presión ocurre en las placas frías (unos 19 de 28 kPa), y el colector casi no pierde nada. Eso es justo lo que busca el diseño: si la placa fría es la que "manda", todas las bandejas ven casi la misma caída de presión y reciben el mismo caudal. La tercera gráfica muestra v = Q/A en función del diámetro para el caudal de cada tramo: un tubo con la mitad del diámetro lleva el agua 4 veces más rápido y pierde unas 27 veces más presión por metro (con flujo turbulento, ΔP/L ∝ D^(−4,75)).</p>
+    <p class="fuente">Datos del rack (18 bandejas, ~120 kW, enfriamiento por manifold y placas frías): NVIDIA<sup class="cita"><a href="#f38">[38]</a></sup> y Supermicro<sup class="cita"><a href="#f39">[39]</a></sup>. Diámetros, longitudes y presión de la CDU son valores declarados por el autor, representativos pero no del fabricante. Ecuaciones: Çengel y Cimbala<sup class="cita"><a href="#f40">[40]</a></sup>. Velocidades y presiones calculadas por el autor (código en <code>script.js</code>, función <code>tema13</code>).</p>
+  </section>
+
   <!-- ================= CONEXIONES ================= -->
   <section id="conexiones">
     <h2>Cómo se conectan los temas</h2>
@@ -422,7 +622,49 @@
       <li><b>Tema 7 → Tema 9:</b> la asistencia gravitatoria es un "choque" elástico (e = 1) visto desde el planeta, con la gravedad en lugar del contacto.</li>
       <li><b>Tema 2 → Tema 9:</b> en el salto, el juego elige g; en la Voyager, g sale de G·M/r² y cambia con la distancia.</li>
       <li><b>Tema 3 → Tema 8:</b> los dos usan rotación (ω, I); en el Tema 8 se conserva el momento angular L = I·ω.</li>
+      <li><b>Tema 5 → Tema 10:</b> la misma ley de Hooke; en el gatillo es una fuerza que se siente y en la animación una oscilación que se ve.</li>
+      <li><b>Tema 10 → Tema 12:</b> la misma ecuación m x″ + c x′ + k x; en la interfaz se busca ζ cerca de 1 y en el puente se agrega amortiguamiento para que la resonancia no crezca.</li>
+      <li><b>Tema 11 → Tema 12:</b> frecuencias naturales: en el instrumento forman el timbre y en el puente son peligrosas.</li>
+      <li><b>Tema 6 → Tema 13:</b> conservación de la energía: trabajo–energía en el auto y Bernoulli en el agua; las pérdidas terminan como calor en ambos.</li>
     </ul>
+  </section>
+
+  <!-- ================= QUÉ APRENDÍ ================= -->
+  <section id="aprendi">
+    <h2>Qué aprendí</h2>
+
+    <h3>(a) El mapa de conexiones</h3>
+    <svg viewBox="0 0 800 300" role="img" aria-label="Mapa de los trece temas con los tres pares que comparten principio físico">
+      <rect width="800" height="300" fill="#fff"/>
+      <g font-size="13" text-anchor="middle">
+        <!-- par 1 -->
+        <rect x="20" y="40" width="220" height="44" rx="8" fill="#e6f4f2" stroke="#2a9d8f"/><text x="130" y="67">5. Gatillo háptico</text>
+        <rect x="20" y="200" width="220" height="44" rx="8" fill="#e6f4f2" stroke="#2a9d8f"/><text x="130" y="227">10. Spring animations</text>
+        <line x1="130" y1="84" x2="130" y2="200" stroke="#2a9d8f" stroke-width="3"/>
+        <rect x="45" y="124" width="170" height="36" rx="18" fill="#2a9d8f"/><text x="130" y="147" fill="#fff" font-weight="bold">F = −k x (Hooke)</text>
+        <!-- par 2 -->
+        <rect x="290" y="40" width="220" height="44" rx="8" fill="#fbe3e6" stroke="#d1495b"/><text x="400" y="67">6. Frenado regenerativo</text>
+        <rect x="290" y="200" width="220" height="44" rx="8" fill="#fbe3e6" stroke="#d1495b"/><text x="400" y="227">13. Enfriamiento líquido</text>
+        <line x1="400" y1="84" x2="400" y2="200" stroke="#d1495b" stroke-width="3"/>
+        <rect x="300" y="124" width="200" height="36" rx="18" fill="#d1495b"/><text x="400" y="147" fill="#fff" font-weight="bold">Conservación de energía</text>
+        <!-- par 3 -->
+        <rect x="560" y="40" width="220" height="44" rx="8" fill="#dbe7f7" stroke="#1f6feb"/><text x="670" y="67">11. Síntesis de sonido</text>
+        <rect x="560" y="200" width="220" height="44" rx="8" fill="#dbe7f7" stroke="#1f6feb"/><text x="670" y="227">12. Resonancia estructural</text>
+        <line x1="670" y1="84" x2="670" y2="200" stroke="#1f6feb" stroke-width="3"/>
+        <rect x="575" y="124" width="190" height="36" rx="18" fill="#1f6feb"/><text x="670" y="147" fill="#fff" font-weight="bold">Frecuencias naturales</text>
+      </g>
+      <text x="20" y="22" font-size="13" fill="#5b6168">Tres pares de temas de aplicaciones distintas unidos por el mismo principio. Diagrama elaborado por el autor.</text>
+      <text x="20" y="280" font-size="13" fill="#5b6168">Otras conexiones: 1↔3 centrípeta · 7↔9 choque elástico · 3↔8 rotación (L = Iω) · 4↔6 fricción → calor</text>
+    </svg>
+
+    <p><b>Par 1 — Tema 5 (gatillo háptico) y Tema 10 (spring animations): la ley de Hooke.</b> Uno es un motor que empuja un dedo y el otro es un cuadro que se mueve en una pantalla, pero los dos programan la misma fuerza: F = −k x, una fuerza que apunta al punto de equilibrio y crece con la distancia. En el gatillo, el software calcula esa fuerza y el usuario la siente con el dedo (por la tercera ley); en la animación, el software usa la misma fuerza en la segunda ley, m x″ = −k x − c x′, y el usuario la "ve" como movimiento. En los dos casos el parámetro k se llama igual, "rigidez", y cumple el mismo papel: con k grande el gatillo se siente duro y la animación se ve rápida. Lo que agrega el Tema 10 es la masa y el amortiguamiento, que convierten una ley de fuerza estática en una oscilación. Esto lo vimos en clase al pasar de la ley de Hooke (Dinámica) al movimiento armónico simple (Oscilaciones).</p>
+    <p><b>Par 2 — Tema 6 (frenado regenerativo) y Tema 13 (enfriamiento líquido): la conservación de la energía.</b> El teorema trabajo–energía del auto (W = ΔK) y el teorema de Bernoulli del agua (P + ½ρv² + ρgz = constante) son la misma idea: la energía no desaparece, cambia de forma. En el auto, la energía cinética ½mv² pasa a la batería o a los frenos; en la tubería, la energía por unidad de volumen pasa de presión a energía cinética ½ρv² cuando el tubo se angosta, y de vuelta cuando se ensancha. Y en los dos casos la parte "perdida" termina como calor: en el disco de freno por la fricción, y en el agua por la fricción con las paredes (Darcy–Weisbach). En los dos temas el trabajo del software es el mismo: llevar la cuenta de la energía en cada instante o en cada tramo para saber cuánto se recupera y cuánto hay que reponer (con la batería en un caso, con la bomba en el otro).</p>
+    <p><b>Par 3 — Tema 11 (síntesis de sonido) y Tema 12 (resonancia estructural): las frecuencias naturales.</b> Una cuerda de guitarra y un puente son sistemas elásticos con masa, y por eso tienen frecuencias en las que "prefieren" vibrar: la cuerda, fₙ = n v/(2L); el puente, las que da el análisis modal det(K − ω²M) = 0. En el instrumento eso es bueno: esas frecuencias naturales son los armónicos, y sus amplitudes forman el timbre. En el puente es peligroso: si algo lo empuja a una de sus frecuencias naturales (soldados al paso, viento con aleteo), la energía se acumula y la amplitud crece. El sintetizador del Tema 11 construye a propósito lo que el ingeniero del Tema 12 quiere evitar: una vibración sostenida en frecuencias bien definidas. Los dos se calculan con las mismas herramientas de Oscilaciones (ω₀ = √(k/m), suma de modos).</p>
+
+    <h3>(b) La aplicación propia: detección de caídas con el acelerómetro del celular</h3>
+    <p><b>El problema.</b> Me interesa una app para adultos mayores que detecte si la persona se cayó y avise a un familiar. La forma "no física" de hacerlo es un umbral fijo: si el acelerómetro marca más de, por ejemplo, 3 g, se considera caída. Eso da muchas falsas alarmas (tirar el celular sobre la cama, un salto, un golpe en la mesa) y no detecta las caídas lentas. Este problema no está en los trece temas, pero se resuelve con dos conceptos del curso: la <b>caída libre</b> y el <b>impulso y momento lineal</b>.</p>
+    <p><b>Cómo lo resuelve la física.</b> Un acelerómetro mide la fuerza de contacto por unidad de masa, no la gravedad: en reposo marca 1 g (la normal del piso) y en caída libre marca casi 0 g, porque nada lo sostiene. Una caída real tiene tres fases que la física conecta entre sí. (1) <i>Caída libre:</i> |a| ≈ 0 durante un tiempo t_c; con la ecuación del Tema 2, la altura que bajó es h = ½ g t_c² y la velocidad al llegar al piso es v = g t_c. Para una persona de pie, el centro de masa baja cerca de 1 m, así que t_c ≈ √(2·1/9,81) ≈ 0,45 s y v ≈ 4,4 m/s. (2) <i>Impacto:</i> por el teorema impulso–momento, F·Δt = Δp = m v, así que la aceleración del impacto debe ser a ≈ v/Δt. Si el golpe dura unos 0,05 s, a ≈ 4,4/0,05 ≈ 88 m/s² ≈ 9 g. (3) <i>Quietud:</i> después del golpe el acelerómetro vuelve a marcar 1 g casi constante, porque la persona quedó en el suelo.</p>
+    <p>La ventaja frente al umbral fijo es que el software puede comprobar que las tres fases son coherentes entre sí: la velocidad de impacto que se deduce del pico (v ≈ a·Δt) tiene que coincidir con la que se deduce de la caída libre (v = g·t_c). Un celular que se cae de la mano a la mesa tiene t_c de 0,2 s (20 cm), así que no cuenta como caída de una persona aunque el golpe sea fuerte; un salto tiene caída libre pero la persona sigue moviéndose después, así que falla la fase 3. Lo que cuesta: hay que leer el acelerómetro al menos unas 50 veces por segundo (más batería), y las caídas reales no son caídas libres perfectas (la persona se apoya o se resbala), así que el umbral de "casi 0 g" tiene que ser flexible, por ejemplo menos de 0,5 g. Aun así, partir de las ecuaciones da un criterio con sentido físico en vez de un número elegido al azar.</p>
   </section>
 
   <!-- ================= FUENTES ================= -->
@@ -453,12 +695,28 @@
       <li id="f22">NASA. <i>Basics of Space Flight, Chapter 4: Trajectories</i> (asistencia gravitatoria). <a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/">https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/</a></li>
       <li id="f23">NASA. <i>Voyager 2</i>. <a href="https://science.nasa.gov/mission/voyager/voyager-2/">https://science.nasa.gov/mission/voyager/voyager-2/</a></li>
       <li id="f24">NASA. <i>General Mission Analysis Tool (GMAT)</i>, NASA Software Catalog. <a href="https://software.nasa.gov/software/GSC-19468-1">https://software.nasa.gov/software/GSC-19468-1</a></li>
+      <li id="f25">Apple. <i>UISpringTimingParameters</i>. Apple Developer Documentation (UIKit). <a href="https://developer.apple.com/documentation/uikit/uispringtimingparameters">https://developer.apple.com/documentation/uikit/uispringtimingparameters</a></li>
+      <li id="f26">Apple (2023). <i>Animate with springs</i> (WWDC23, sesión 10158). Video y fragmentos de código "Spring Model" y "Spring Parameter Conversion". <a href="https://developer.apple.com/videos/play/wwdc2023/10158/">https://developer.apple.com/videos/play/wwdc2023/10158/</a></li>
+      <li id="f27">Motion (antes Framer Motion). <i>Transitions</i> (spring: stiffness, damping, mass, bounce). Documentación oficial. <a href="https://motion.dev/docs/react-transitions">https://motion.dev/docs/react-transitions</a></li>
+      <li id="f28">MDN Web Docs. <i>BaseAudioContext: createPeriodicWave() method</i>. Mozilla. <a href="https://developer.mozilla.org/docs/Web/API/BaseAudioContext/createPeriodicWave">https://developer.mozilla.org/docs/Web/API/BaseAudioContext/createPeriodicWave</a></li>
+      <li id="f29">Nave, C. R. <i>Timbre</i>. HyperPhysics, Georgia State University. <a href="https://hyperphysics.gsu.edu/hbase/Sound/timbre.html">https://hyperphysics.gsu.edu/hbase/Sound/timbre.html</a></li>
+      <li id="f30">Nave, C. R. <i>Fourier Analysis and Synthesis</i>. HyperPhysics, Georgia State University. <a href="https://hyperphysics.gsu.edu/hbase/Audio/Fourier.html">https://hyperphysics.gsu.edu/hbase/Audio/Fourier.html</a></li>
+      <li id="f31">Washington State Department of Transportation. <i>Tacoma Narrows Bridge history: Collapse</i>. <a href="https://wsdot.wa.gov/TNBHistory/collapse.htm">https://wsdot.wa.gov/TNBHistory/collapse.htm</a></li>
+      <li id="f32">American Physical Society (noviembre de 2016). <i>November 7, 1940: Collapse of the Tacoma Narrows Bridge</i>. APS News, This Month in Physics History. <a href="https://www.aps.org/apsnews/2016/11/collapse-of-tacoma-narrows-bridge">https://www.aps.org/apsnews/2016/11/collapse-of-tacoma-narrows-bridge</a></li>
+      <li id="f33">Billah, K. Y. y Scanlan, R. H. (1991). Resonance, Tacoma Narrows bridge failure, and undergraduate physics textbooks. <i>American Journal of Physics, 59</i>(2), 118–124. <a href="https://doi.org/10.1119/1.16590">https://doi.org/10.1119/1.16590</a></li>
+      <li id="f34">Stillman Fires Collection; Tacoma Fire Department (1940). <i>Tacoma Narrows Bridge Collapse</i> [Película, dominio público]. Internet Archive. <a href="https://archive.org/details/CEP176">https://archive.org/details/CEP176</a></li>
+      <li id="f35">Wikipedia. <i>Broughton Suspension Bridge</i> (colapso del 12 de abril de 1831). <a href="https://en.wikipedia.org/wiki/Broughton_Suspension_Bridge">https://en.wikipedia.org/wiki/Broughton_Suspension_Bridge</a></li>
+      <li id="f36">Ingenia (Royal Academy of Engineering). <i>Stabilising the London Millennium Bridge</i>. <a href="https://ingenia.org.uk/articles/stabilising-the-london-millennium-bridge/">https://ingenia.org.uk/articles/stabilising-the-london-millennium-bridge/</a></li>
+      <li id="f37">Oasys (Arup). <i>GSA: Footfall analysis</i> (guía de uso). <a href="https://docs.oasys-software.com/structural/gsa/how-to-guides/footfall/">https://docs.oasys-software.com/structural/gsa/how-to-guides/footfall/</a></li>
+      <li id="f38">NVIDIA. <i>DGX GB200 User Guide: Hardware</i>. <a href="https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html">https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html</a></li>
+      <li id="f39">Supermicro. <i>SuperCluster: NVIDIA GB200 NVL72</i>, hoja de datos. <a href="https://www.supermicro.com/datasheet/datasheet_SuperCluster_GB200_NVL72.pdf">https://www.supermicro.com/datasheet/datasheet_SuperCluster_GB200_NVL72.pdf</a></li>
+      <li id="f40">Çengel, Y. A. y Cimbala, J. M. (2018). <i>Mecánica de fluidos: fundamentos y aplicaciones</i> (4.ª ed.). McGraw-Hill. Capítulos 5 (Bernoulli y energía) y 8 (flujo en tuberías).</li>
     </ol>
-    <p class="fuente">Las gráficas, las simulaciones y los diagramas fueron elaborados por el autor. Código fuente: <a href="https://github.com/dannyaj08/PortafolioFisica">https://github.com/dannyaj08/PortafolioFisica</a>.</p>
+    <p class="fuente">Las gráficas, las simulaciones, los diagramas y los audios fueron elaborados por el autor. Código fuente: <a href="https://github.com/dannyaj08/PortafolioFisica">https://github.com/dannyaj08/PortafolioFisica</a>.</p>
   </section>
 </main>
 
-<footer>Portafolio de evidencias · Física I · CENFOTEC 2026</footer>
+<footer>Portafolio de evidencias · Física I · CENFOTEC 2026 · Entrega final</footer>
 <script src="data.js"></script>
 <script src="script.js"></script>
 </body>

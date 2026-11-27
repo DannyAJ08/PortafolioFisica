@@ -412,7 +412,253 @@ function tema9() {
   document.getElementById("t9-out").innerHTML = "Saltos de rapidez en cada encuentro: <b>" + saltos.join(" · ") + "</b>";
 }
 
-tema1(); tema2(); tema3(); tema4(); tema5(); tema6(); tema7(); tema8(); tema9();
+
+// ---------- Tema 10: animación con resorte amortiguado ----------
+function tema10() {
+  const sK = document.getElementById("t10-k"), sC = document.getElementById("t10-c"), sM = document.getElementById("t10-m");
+  const oK = document.getElementById("t10-k-o"), oC = document.getElementById("t10-c-o"), oM = document.getElementById("t10-m-o");
+  const box = document.getElementById("t10-box"), out = document.getElementById("t10-out");
+  const tMax = 3;
+  let anim = null, datos = null;
+
+  // m x'' + c x' + k x = 0, con x = posición − destino; arranca en x = −1 (0 % del recorrido) y en reposo
+  function simular(k, c, m) {
+    const dt = 0.001, ts = [], ys = [];
+    let x = -1, v = 0, asentado = 0;
+    for (let i = 0; i <= tMax / dt; i++) {
+      const t = i * dt;
+      if (i % 10 === 0) { ts.push(t); ys.push(1 + x); }
+      if (Math.abs(x) > 0.02 || Math.abs(v) > 0.02) asentado = t + dt;
+      const a = (-k * x - c * v) / m;   // segunda ley de Newton
+      v += a * dt; x += v * dt;         // Euler semi-implícito
+    }
+    return { ts, ys, asentado };
+  }
+
+  function dibujar() {
+    const k = +sK.value, c = +sC.value, m = +sM.value;
+    oK.textContent = f(k, 0) + " N/m"; oC.textContent = f(c, 1) + " N·s/m"; oM.textContent = f(m, 1) + " kg";
+    const w0 = Math.sqrt(k / m), cc = 2 * Math.sqrt(k * m), z = c / cc;
+    datos = simular(k, c, m);
+    const crit = simular(k, cc, m);
+    plot(document.getElementById("t10-plot"), [
+      { x: [0, tMax], y: [1, 1], color: C2, dash: [2, 3], width: 1, label: "destino" },
+      { x: crit.ts, y: crit.ys, color: C4, dash: [6, 4], label: "crítico (misma k y m)" },
+      { x: datos.ts, y: datos.ys, color: C1, width: 3, label: "animación con los valores elegidos" }
+    ], { xlabel: "tiempo [s]", ylabel: "fracción del recorrido x/x_f", xmin: 0, xmax: tMax, ymin: Math.min(0, ...datos.ys), ymax: Math.max(1.2, ...datos.ys) * 1.05 });
+    const pico = Math.max(...datos.ys);
+    const regimen = z < 0.995 ? "subamortiguado (rebota)" : z <= 1.005 ? "crítico (llega sin pasarse, lo más rápido posible)" : "sobreamortiguado (llega lento, sin rebote)";
+    out.innerHTML =
+      `ω₀ = √(k/m) = <b>${f(w0, 2)} rad/s</b> (período T = 2π/ω₀ = ${f(2 * Math.PI / w0, 3)} s) · ` +
+      `c crítico = 2√(km) = ${f(cc, 1)} N·s/m · <b>ζ = ${f(z, 2)}</b> → <b>${regimen}</b> · ` +
+      `se pasa del destino: <b>${pico > 1.001 ? f((pico - 1) * 100, 0) + " %" : "nada"}</b> · ` +
+      `tiempo hasta quedar dentro del 2 %: <b>${datos.asentado >= tMax ? "más de " + tMax + " s" : f(datos.asentado, 2) + " s"}</b>`;
+    animar();
+  }
+
+  function animar() {
+    cancelAnimationFrame(anim);
+    const t0 = performance.now();
+    const paso = now => {
+      const t = ((now - t0) / 1000) % (tMax + 0.8);
+      const i = Math.min(datos.ys.length - 1, Math.round(Math.min(t, tMax) / 0.01));
+      box.style.left = (8 + 84 * datos.ys[i]) + "%";
+      anim = requestAnimationFrame(paso);
+    };
+    anim = requestAnimationFrame(paso);
+  }
+  [sK, sC, sM].forEach(s => s.addEventListener("input", dibujar));
+  document.getElementById("t10-play").addEventListener("click", animar);
+  document.querySelectorAll("[data-t10]").forEach(b => b.addEventListener("click", () => {
+    const [k, c, m] = b.dataset.t10.split(",");
+    sK.value = k; sC.value = c; sM.value = m; dibujar();
+  }));
+  dibujar();
+}
+
+// ---------- Tema 11: armónicos y timbre ----------
+const ARM_A = { 1: 1, 2: 0.20, 3: 0.07, 4: 0.03 };                       // "tipo flauta"
+const ARM_B = {}; for (let n = 1; n <= 15; n += 2) ARM_B[n] = 1 / n;      // "tipo clarinete"
+
+function onda(arm, ts, f0) {
+  // suma de Fourier y(t) = Σ Aₙ sin(2π n f₀ t), normalizada a RMS = 1 (mismo volumen que los audios)
+  const rms = Math.sqrt(Object.values(arm).reduce((s, a) => s + a * a / 2, 0));
+  return ts.map(t => Object.entries(arm).reduce((s, [n, a]) => s + a * Math.sin(2 * Math.PI * n * f0 * t), 0) / rms);
+}
+
+function espectro(y, fs, fmax) {
+  // DFT directa: amplitud de cada componente de frecuencia
+  const N = y.length, fr = [], amp = [];
+  for (let kb = 0; kb * fs / N <= fmax; kb++) {
+    let re = 0, im = 0;
+    for (let i = 0; i < N; i++) { const ang = 2 * Math.PI * kb * i / N; re += y[i] * Math.cos(ang); im -= y[i] * Math.sin(ang); }
+    fr.push(kb * fs / N); amp.push(2 * Math.hypot(re, im) / N);
+  }
+  return { fr, amp };
+}
+
+function tema11() {
+  const f0 = 440;
+  // forma de onda: 3 períodos
+  const ts = []; for (let i = 0; i <= 600; i++) ts.push(3 / f0 * i / 600);
+  plot(document.getElementById("t11-onda"), [
+    { x: ts.map(t => t * 1000), y: onda(ARM_A, ts, f0), color: C3, width: 2.5, label: "muestra A (tipo flauta)" },
+    { x: ts.map(t => t * 1000), y: onda(ARM_B, ts, f0), color: C2, width: 2.5, label: "muestra B (tipo clarinete)" }
+  ], { xlabel: "tiempo [ms]  (un período = 1/440 s = 2,27 ms)", ylabel: "presión sonora (relativa)",
+       marks: [1, 2, 3].map(k => ({ x: k * 1000 / f0, label: k + "T" })) });
+
+  // espectro: DFT de 0,05 s de cada onda muestreada a 44,1 kHz
+  const fs = 44100, N = 2205, tt = []; for (let i = 0; i < N; i++) tt.push(i / fs);
+  const eA = espectro(onda(ARM_A, tt, f0), fs, 7000), eB = espectro(onda(ARM_B, tt, f0), fs, 7000);
+  plot(document.getElementById("t11-espectro"), [
+    { x: eA.fr.map(v => v + 25), y: eA.amp, color: C3, width: 2, label: "muestra A" },
+    { x: eB.fr.map(v => v - 25), y: eB.amp, color: C2, width: 2, label: "muestra B" }
+  ], { xlabel: "frecuencia [Hz]  (las barras de A y B se dibujan corridas ±25 Hz para que no se tapen)", ylabel: "amplitud (relativa)", xmin: 0, xmax: 7000, ymin: 0 });
+
+  const filas = [];
+  for (let n = 1; n <= 15; n++) {
+    const a = ARM_A[n] || 0, b = ARM_B[n] || 0;
+    if (n > 8 && !a && !b) continue;
+    filas.push(`<tr><td>${n}</td><td>${n * f0}</td><td>${a ? f(a, 2) : "0"}</td><td>${b ? f(b, 3) : "0"}</td></tr>`);
+  }
+  document.getElementById("t11-tabla").innerHTML = filas.join("");
+
+  // sintetizador aditivo de 8 armónicos
+  const cont = document.getElementById("t11-sliders"), sl = [];
+  for (let n = 1; n <= 8; n++) {
+    const lab = document.createElement("label");
+    lab.innerHTML = `Armónico ${n} (${n * f0} Hz) <input type="range" min="0" max="1" step="0.01" value="${ARM_A[n] || 0}"><output></output>`;
+    cont.appendChild(lab); sl.push(lab.querySelector("input"));
+  }
+  const ts2 = []; for (let i = 0; i <= 500; i++) ts2.push(2 / f0 * i / 500);
+  function dibujar() {
+    const arm = {};
+    sl.forEach((s, i) => { s.nextElementSibling.textContent = f(+s.value, 2); if (+s.value > 0) arm[i + 1] = +s.value; });
+    const y = Object.keys(arm).length ? onda(arm, ts2, f0) : ts2.map(() => 0);
+    plot(document.getElementById("t11-sint"), [
+      { x: ts2.map(t => t * 1000), y, color: C1, width: 2.5, label: "y(t) = Σ Aₙ sin(2π n·440·t)" }
+    ], { xlabel: "tiempo [ms]", ylabel: "presión (relativa)", ymin: -3, ymax: 3 });
+  }
+  sl.forEach(s => s.addEventListener("input", dibujar));
+  document.querySelectorAll("[data-t11]").forEach(b => b.addEventListener("click", () => {
+    b.dataset.t11.split(",").forEach((v, i) => sl[i].value = v); dibujar();
+  }));
+  let ac = null;
+  document.getElementById("t11-play").addEventListener("click", () => {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const real = new Float32Array(9), imag = new Float32Array(9);
+    sl.forEach((s, i) => imag[i + 1] = +s.value);                 // términos seno = amplitudes de los armónicos
+    const osc = ac.createOscillator(), gan = ac.createGain();
+    osc.setPeriodicWave(ac.createPeriodicWave(real, imag));      // el navegador suma la serie de Fourier
+    osc.frequency.value = f0;
+    const t = ac.currentTime;
+    gan.gain.setValueAtTime(0, t); gan.gain.linearRampToValueAtTime(0.25, t + 0.03);
+    gan.gain.setValueAtTime(0.25, t + 1.2); gan.gain.linearRampToValueAtTime(0, t + 1.5);
+    osc.connect(gan).connect(ac.destination); osc.start(t); osc.stop(t + 1.55);
+  });
+  dibujar();
+}
+
+// ---------- Tema 12: curva de resonancia ----------
+function tema12() {
+  const sZ = document.getElementById("t12-z"), oZ = document.getElementById("t12-z-o");
+  const f0 = 2;
+  const A = (fr, z) => { const r = fr / f0; return 1 / Math.sqrt((1 - r * r) ** 2 + (2 * z * r) ** 2); };
+  function dibujar() {
+    const z = +sZ.value;
+    oZ.textContent = f(z, 3);
+    const fr = [], a = [], ref = [];
+    for (let x = 0; x <= 4.0001; x += 0.005) { fr.push(x); a.push(A(x, z)); ref.push(A(x, 0.1)); }
+    plot(document.getElementById("t12-plot"), [
+      { x: fr, y: ref, color: C4, dash: [6, 4], label: "ζ = 0,10 (con amortiguadores)" },
+      { x: fr, y: a, color: C2, width: 3, label: "ζ elegido" }
+    ], { xlabel: "frecuencia de la excitación f [Hz]", ylabel: "amplitud / deflexión estática", xmin: 0, xmax: 4, ymin: 0,
+         ymax: Math.min(110, Math.max(6, A(f0, z)) * 1.1),
+         marks: [{ x: f0, label: "f₀ = 2 Hz (frecuencia natural)" }, { x: 1.6, label: "" }, { x: 2.4, label: "← caminata 1,6–2,4 Hz →", dy: 18 }] });
+    document.getElementById("t12-out").innerHTML =
+      `En resonancia (f = f₀) la amplitud es <b>${f(A(f0, z), 1)} veces</b> la deflexión estática (≈ 1/(2ζ)). ` +
+      `A 1,6 Hz es ${f(A(1.6, z), 2)} veces y a 0,5 Hz solo ${f(A(0.5, z), 2)} veces: lejos de f₀ la estructura casi no amplifica.`;
+  }
+  sZ.addEventListener("input", dibujar);
+  dibujar();
+}
+
+// ---------- Tema 13: continuidad y Bernoulli en un circuito de enfriamiento líquido ----------
+function circuito(PkW, dT, b) {
+  const rho = 996, cp = 4180, mu = 0.80e-3, g = 9.81, P0 = 300e3, N = 18;
+  const Q = PkW * 1000 / (rho * cp * dT);               // m³/s, de q = ṁ c_p ΔT
+  const q = Q / N;
+  const circ = D => ({ A: Math.PI * D * D / 4, Dh: D, D });
+  const tubo = circ(0.0525), col = circ(0.045), mang = circ(0.0127);
+  const placa = { A: 60 * 0.5e-3 * 3e-3, Dh: 2 * 0.5e-3 * 3e-3 / (0.5e-3 + 3e-3), D: null };
+  const zb = j => 1.8 * (j - 0.5) / N;                   // altura de la bandeja j
+  const seg = [];
+  seg.push({ n: "tubería principal", s: tubo, L: 10, Q, dz: 0 });
+  for (let j = 1; j <= b; j++) seg.push({ n: "colector de suministro", s: col, L: zb(j) - (j > 1 ? zb(j - 1) : 0), Q: Q * (N - j + 1) / N, dz: zb(j) - (j > 1 ? zb(j - 1) : 0) });
+  seg.push({ n: "manguera (ida)", s: mang, L: 1, Q: q, dz: 0 });
+  seg.push({ n: "placas frías", s: placa, L: 0.3, Q: q, dz: 0 });
+  seg.push({ n: "manguera (vuelta)", s: mang, L: 1, Q: q, dz: 0 });
+  for (let j = b; j >= 1; j--) seg.push({ n: "colector de retorno", s: col, L: zb(j) - (j > 1 ? zb(j - 1) : 0), Q: Q * (N - j + 1) / N, dz: -(zb(j) - (j > 1 ? zb(j - 1) : 0)) });
+  seg.push({ n: "tubería de retorno", s: tubo, L: 10, Q, dz: 0 });
+
+  let x = 0, P = P0, Pi = P0, vPrev = null;
+  const X = [], V = [], PR = [], PI = [], marcas = [];
+  seg.forEach(sg => {
+    const v = sg.Q / sg.s.A, Re = rho * v * sg.s.Dh / mu;
+    const fd = Re < 2300 ? 64 / Re : 0.316 * Math.pow(Re, -0.25);           // laminar o Blasius
+    sg.v = v; sg.Re = Re; sg.dPf = fd * sg.L / sg.s.Dh * 0.5 * rho * v * v;   // Darcy–Weisbach
+    if (vPrev !== null) { const dk = 0.5 * rho * (vPrev * vPrev - v * v); P += dk; Pi += dk; }  // Bernoulli en el cambio de sección
+    X.push(x); V.push(v); PR.push(P / 1000); PI.push(Pi / 1000);
+    P -= sg.dPf + rho * g * sg.dz; Pi -= rho * g * sg.dz;
+    x += sg.L;
+    X.push(x); V.push(v); PR.push(P / 1000); PI.push(Pi / 1000);
+    vPrev = v;
+    if (!marcas.length || marcas.at(-1).n !== sg.n) marcas.push({ n: sg.n, x: x - sg.L });
+  });
+  const perdida = n => seg.filter(s => s.n.startsWith(n)).reduce((a, s) => a + s.dPf, 0);
+  return { Q, q, seg, X, V, PR, PI, marcas, P0, Pfin: P, perdida, rho, mu };
+}
+
+function tema13() {
+  const sP = document.getElementById("t13-p"), sT = document.getElementById("t13-dt"), sB = document.getElementById("t13-b");
+  const oP = document.getElementById("t13-p-o"), oT = document.getElementById("t13-dt-o"), oB = document.getElementById("t13-b-o");
+  const corto = { "tubería principal": "tubo", "colector de suministro": "colector", "manguera (ida)": "mang.", "placas frías": "placa", "manguera (vuelta)": "mang.", "colector de retorno": "colector", "tubería de retorno": "tubo" };
+  function dibujar() {
+    const PkW = +sP.value, dT = +sT.value, b = +sB.value;
+    oP.textContent = f(PkW, 0) + " kW"; oT.textContent = f(dT, 0) + " °C"; oB.textContent = "n.º " + b;
+    const r = circuito(PkW, dT, b);
+    const marks = r.marcas.map((m, i) => ({ x: m.x, label: corto[m.n], dy: (i % 3) * 14 }));
+    plot(document.getElementById("t13-vel"), [
+      { x: r.X, y: r.V, color: C1, width: 3, label: `velocidad v = Q/A a lo largo del camino hasta la bandeja ${b}` }
+    ], { xlabel: "distancia recorrida por el agua desde la CDU [m]", ylabel: "velocidad [m/s]", ymin: 0, marks });
+    plot(document.getElementById("t13-pres"), [
+      { x: r.X, y: r.PI, color: C4, dash: [6, 4], label: "Bernoulli ideal (sin fricción)" },
+      { x: r.X, y: r.PR, color: C2, width: 3, label: "con pérdidas por fricción (Darcy–Weisbach)" }
+    ], { xlabel: "distancia recorrida por el agua desde la CDU [m]", ylabel: "presión manométrica [kPa]", marks });
+
+    // v en función del diámetro para el caudal total y para el de una bandeja
+    const Ds = [], vT = [], vB = [];
+    for (let d = 8; d <= 80; d += 0.5) { const A = Math.PI * (d / 1000) ** 2 / 4; Ds.push(d); vT.push(r.Q / A); vB.push(r.q / A); }
+    plot(document.getElementById("t13-vd"), [
+      { x: Ds, y: vT, color: C1, width: 2.5, label: "caudal total Q", points: [[52.5, r.Q / (Math.PI * 0.0525 ** 2 / 4)], [45, r.Q / (Math.PI * 0.045 ** 2 / 4)]] },
+      { x: Ds, y: vB, color: C3, width: 2.5, label: "caudal de una bandeja Q/18", points: [[12.7, r.q / (Math.PI * 0.0127 ** 2 / 4)]] }
+    ], { xlabel: "diámetro interior del tubo D [mm]", ylabel: "velocidad v = 4Q/(πD²) [m/s]", xmin: 8, xmax: 80, ymin: 0, ymax: 4 });
+
+    const r1 = circuito(PkW, dT, 1), r18 = circuito(PkW, dT, 18);
+    const tot1 = r1.P0 - r1.Pfin, tot18 = r18.P0 - r18.Pfin;
+    const placa = r.seg.find(s => s.n === "placas frías"), mg = r.seg.find(s => s.n.startsWith("manguera")), tp = r.seg[0];
+    document.getElementById("t13-out").innerHTML =
+      `Caudal total Q = q/(ρ c_p ΔT) = <b>${f(r.Q * 60000, 0)} L/min</b> · por bandeja: <b>${f(r.q * 60000, 1)} L/min</b> · ` +
+      `velocidades: tubería ${f(tp.v, 2)} m/s, manguera ${f(mg.v, 2)} m/s, microcanales ${f(placa.v, 2)} m/s · ` +
+      `Re: tubería ${f(tp.Re, 0)} (turbulento), microcanal ${f(placa.Re, 0)} (laminar) · ` +
+      `caída de presión total del circuito para la bandeja ${b}: <b>${f((r.P0 - r.Pfin) / 1000, 1)} kPa</b>, de la cual ${Math.round(100 * r.perdida("placas") / (r.P0 - r.Pfin))} % ocurre en las placas frías · ` +
+      `bandeja 1 frente a bandeja 18: ${f(tot1 / 1000, 1)} kPa contra ${f(tot18 / 1000, 1)} kPa (diferencia de ${f(100 * Math.abs(tot18 - tot1) / tot1, 1)} %): el reparto de caudal entre bandejas queda parejo.`;
+  }
+  [sP, sT, sB].forEach(s => s.addEventListener("input", dibujar));
+  dibujar();
+}
+
+tema1(); tema2(); tema3(); tema4(); tema5(); tema6(); tema7(); tema8(); tema9(); tema10(); tema11(); tema12(); tema13();
 
 // ---------- Menú: bajada suave y tema resaltado ----------
 const enlaces = document.querySelectorAll("nav a");
