@@ -544,17 +544,31 @@ function tema11() {
     b.dataset.t11.split(",").forEach((v, i) => sl[i].value = v); dibujar();
   }));
   let ac = null;
-  document.getElementById("t11-play").addEventListener("click", () => {
+  // toca una lista de amplitudes con la Web Audio API (createPeriodicWave)
+  function tocar(amps, dur) {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    const real = new Float32Array(9), imag = new Float32Array(9);
-    sl.forEach((s, i) => imag[i + 1] = +s.value);                 // términos seno = amplitudes de los armónicos
+    if (ac.state === "suspended") ac.resume();
+    const N = Math.max(...Object.keys(amps).map(Number)) + 1;
+    const real = new Float32Array(N), imag = new Float32Array(N);
+    Object.entries(amps).forEach(([n, a]) => imag[n] = a);       // términos seno = amplitudes de los armónicos
     const osc = ac.createOscillator(), gan = ac.createGain();
     osc.setPeriodicWave(ac.createPeriodicWave(real, imag));      // el navegador suma la serie de Fourier
     osc.frequency.value = f0;
     const t = ac.currentTime;
-    gan.gain.setValueAtTime(0, t); gan.gain.linearRampToValueAtTime(0.25, t + 0.03);
-    gan.gain.setValueAtTime(0.25, t + 1.2); gan.gain.linearRampToValueAtTime(0, t + 1.5);
-    osc.connect(gan).connect(ac.destination); osc.start(t); osc.stop(t + 1.55);
+    gan.gain.setValueAtTime(0, t); gan.gain.linearRampToValueAtTime(0.5, t + 0.03);
+    gan.gain.setValueAtTime(0.5, t + dur - 0.25); gan.gain.linearRampToValueAtTime(0, t + dur);
+    osc.connect(gan).connect(ac.destination); osc.start(t); osc.stop(t + dur + 0.05);
+  }
+  document.querySelectorAll("[data-t11play]").forEach(b => b.addEventListener("click", () => tocar(b.dataset.t11play === "A" ? ARM_A : ARM_B, 2.5)));
+  // si un archivo de audio no carga, se avisa en la página
+  document.querySelectorAll("#tema11 audio").forEach(a => a.addEventListener("error", () => {
+    const av = document.getElementById("t11-aviso");
+    av.hidden = false;
+    av.textContent = "No se pudo cargar el archivo " + a.getAttribute("src") + ". Use los botones «generada en vivo», que producen el mismo sonido.";
+  }));
+  document.getElementById("t11-play").addEventListener("click", () => {
+    const amps = {}; sl.forEach((s, i) => { if (+s.value > 0) amps[i + 1] = +s.value; });
+    if (Object.keys(amps).length) tocar(amps, 1.5);
   });
   dibujar();
 }

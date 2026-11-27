@@ -494,15 +494,18 @@
     <p><b>Por qué modelar la física es mejor.</b> La alternativa no física es grabar muestras (archivos de audio) de cada nota y de cada instrumento. Eso ocupa mucho espacio, suena igual cada vez y no se puede modificar en vivo. Con la serie de Fourier, una nota es una lista corta de números: cambiar el timbre es cambiar unas amplitudes, y cambiar la nota es cambiar f₀, sin archivos nuevos. Lo que cuesta: un instrumento real no es perfectamente periódico (el ataque, el ruido del soplo, armónicos que cambian con el tiempo), así que la síntesis aditiva pura suena "electrónica" si no se le agregan envolventes y variaciones.</p>
 
     <h3>Recurso de apoyo: multimedia con análisis</h3>
-    <p>Las dos muestras tocan la misma nota, La4 (f₀ = 440 Hz), durante 2,5 s y con el mismo volumen (la misma energía promedio, valor RMS). Solo cambian las amplitudes de los armónicos.</p>
+    <p>Las dos muestras tocan la misma nota, La4 (f₀ = 440 Hz), durante 2,5 s y con el mismo volumen (la misma energía promedio, valor RMS). Solo cambian las amplitudes de los armónicos. Cada muestra se puede escuchar como archivo de audio (reproductor) o generada en vivo por el navegador con la misma receta de armónicos (botón). Suba el volumen del equipo: son tonos puros.</p>
+    <p class="pendiente" id="t11-aviso" hidden></p>
     <div class="audios">
       <figure>
         <figcaption><b>Muestra A</b> — timbre "tipo flauta": casi una sinusoide pura</figcaption>
-        <audio controls preload="none" src="audio/muestra-A-flauta.wav"></audio>
+        <audio controls preload="metadata" src="audio/muestra-A-flauta.wav" type="audio/wav"></audio>
+        <button data-t11play="A">▶ Tocar A (generada en vivo)</button>
       </figure>
       <figure>
         <figcaption><b>Muestra B</b> — timbre "tipo clarinete": solo armónicos impares</figcaption>
-        <audio controls preload="none" src="audio/muestra-B-clarinete.wav"></audio>
+        <audio controls preload="metadata" src="audio/muestra-B-clarinete.wav" type="audio/wav"></audio>
+        <button data-t11play="B">▶ Tocar B (generada en vivo)</button>
       </figure>
     </div>
     <canvas id="t11-onda" class="plot" width="800" height="320"></canvas>
