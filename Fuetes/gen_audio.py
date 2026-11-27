@@ -16,7 +16,7 @@ for nombre, A in recetas.items():
     y = sum(amp*np.sin(2*np.pi*n*f0*t) for n, amp in A.items())
     y = y/np.sqrt(np.mean(y**2))  # RMS = 1
     sig[nombre] = y
-k = 0.25  # misma RMS para las dos -> mismo volumen
+k = 0.643  # misma RMS para las dos (mismo volumen); pico máximo 0,9
 for nombre, y in sig.items():
     y = k*y*env
     print(nombre, "pico", round(np.max(np.abs(y)),3))
